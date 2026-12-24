@@ -807,6 +807,18 @@
             </select>
             <div class="dash-help">L'IA ou l'outil avec lequel ce son a été généré. Affiché sur ta fiche de vente publique.</div>
 
+            <!-- Monde officiel : affiché seulement pour le compte officiel (dashboard.js) -->
+            <div id="dashUniverseWrap" hidden>
+              <label class="dash-label" for="dashTrackUniverse">Monde</label>
+              <select class="dash-input" id="dashTrackUniverse">
+                <option value="">— Aucun monde —</option>
+                <option value="sunset-lover">Sunset Lover</option>
+                <option value="jungle-osmose">Jungle Osmose</option>
+                <option value="night-city">Night City</option>
+              </select>
+              <div class="dash-help">Range le son dans un monde de WATT : sans monde, il n'aura pas de carte dans le jeu.</div>
+            </div>
+
             <label class="dash-label">Genre</label>
             <input class="dash-input" id="dashGenre" placeholder="Ambient · Lofi · Electro · Dark · Trap..." />
 
@@ -2642,7 +2654,7 @@
 <script src="/ui/modals/oeuvre-compose.js?v=20261102lis" defer></script>
 <script src="/ui/playlists.js?v=20261102lis" defer></script>
 <script src="ui/core/droits-ia.js?v=20261020licence"></script>
-<script src="dashboard.js?v=20261104vend"></script>
+<script src="dashboard.js?v=20261224monde"></script>
 <!-- C1 — WattBoard v3 (defer : s'initialise après dashboard.js + inline) -->
 <script src="wattboard-v3.js?v=20261029m0" defer></script>
 <!-- C4 livraison ② — formulaire de création d'image (monde Visuel) -->

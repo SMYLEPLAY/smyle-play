@@ -32,10 +32,15 @@ class PromptLinkInvalid(Exception):
     inexistante, supprimée, ou appartenant à un autre artiste. → 422."""
 
 
+class UniverseForbidden(Exception):
+    """Monde officiel demandé par un compte ordinaire. → 403 côté router."""
+
+
 __all__ = [
     "BeatLinkInvalid",
     "MediaOwnershipError",
     "PromptLinkInvalid",
+    "UniverseForbidden",
     "create_track_with_dna",
     "delete_track",
     "get_user_tracks",
@@ -81,6 +86,15 @@ async def _assert_prompt_owned(
         raise PromptLinkInvalid("Recette introuvable ou pas à toi.")
 
 
+def _assert_universe_allowed(user: User, universe: str | None) -> None:
+    """Le catalogue des mondes est la vitrine officielle : sans ce contrôle,
+    n'importe quel compte pourrait y faire apparaître ses sons."""
+    from app.auth.dependencies import is_admin_user
+
+    if universe is not None and not is_admin_user(user):
+        raise UniverseForbidden("Seul le compte officiel range un son dans un monde.")
+
+
 async def create_track_with_dna(
     db: AsyncSession,
     user: User,
@@ -101,6 +115,7 @@ async def create_track_with_dna(
     Mais on accepte aussi le cas POST direct avec prompt_id (si le
     prompt préexiste) pour réduire le nombre de round-trips.
     """
+    _assert_universe_allowed(user, data.universe)
     # Lot A (C1) — les fichiers désignés (clé R2, URL audio, pochette) doivent
     # venir d'envois de CE compte ; (E2) la recette liée doit être la sienne.
     assert_track_media_owned(
@@ -154,6 +169,7 @@ async def create_track_with_dna(
         # C2 — drapeau beat (placement /beats) + BPM optionnel.
         is_beat=bool(getattr(data, "is_beat", False)),
         bpm=getattr(data, "bpm", None),
+        universe=data.universe,
     )
     db.add(track)
     await db.flush()  # get track.id from the DB
@@ -204,6 +220,9 @@ async def patch_track(
     # exclude_unset=True pour éviter d'écraser avec None les champs non
     # envoyés. Le caller envoie uniquement ce qu'il veut changer.
     data = payload.model_dump(exclude_unset=True)
+
+    if data.get("universe") != track.universe:
+        _assert_universe_allowed(user, data.get("universe"))
 
     # Lot A (E2) — la recette liée doit appartenir au créateur du son.
     if data.get("prompt_id") is not None:

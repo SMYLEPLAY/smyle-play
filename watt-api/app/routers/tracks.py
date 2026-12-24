@@ -16,6 +16,7 @@ from app.schemas.track import (
 from app.services.tracks import (
     MediaOwnershipError,
     PromptLinkInvalid,
+    UniverseForbidden,
     create_track_with_dna,
     delete_track,
     get_user_tracks,
@@ -68,6 +69,9 @@ async def create(
         track, dna = await create_track_with_dna(
             db, current_user, data, publier_profil=profil_a_publier
         )
+    except UniverseForbidden as e:
+        await db.rollback()
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(e))
     except (MediaOwnershipError, PromptLinkInvalid) as e:
         # Lot A — fichier qui ne vient pas d'un envoi de ce compte, ou recette
         # d'un autre artiste : 422, rien n'est créé.
@@ -166,6 +170,9 @@ async def update_track(
         track = await patch_track(
             db, track_id=track_id, user=current_user, payload=payload
         )
+    except UniverseForbidden as e:
+        await db.rollback()
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(e))
     except (BeatLinkInvalid, PromptLinkInvalid, MediaOwnershipError) as e:
         await db.rollback()
         # C1 — beat_id fourni mais invalide (inexistant / pas un beat /
