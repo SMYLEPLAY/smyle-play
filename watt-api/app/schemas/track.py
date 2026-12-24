@@ -35,6 +35,10 @@ _MEDIA_URL_RELATIVE_RE = re.compile(r"^/watt/(stream|images)/[A-Za-z0-9._%/ -]+$
 _FORBIDDEN_URL_CHARS = set('"\'<>`\\') | {chr(c) for c in range(0, 32)} | {chr(127)}
 
 TRACK_PLATFORMS = ("suno", "udio", "riffusion", "stable_audio", "elevenlabs", "autre")
+# Monde officiel d'un son : range le son dans /watt/tracks-catalog (accueil) et
+# dans le catalogue du jeu WATT City. Réservé au compte officiel et aux
+# administrateurs (vérifié dans services.tracks). Hit Mix n'est plus affiché.
+TrackUniverse = Literal["sunset-lover", "jungle-osmose", "night-city"]
 TrackPlatform = Literal["suno", "udio", "riffusion", "stable_audio", "elevenlabs", "autre"]
 
 
@@ -97,6 +101,7 @@ class TrackCreate(BaseModel):
     # Le beat n'est PLUS un produit distinct : la recette est LE produit.
     is_beat: bool = False
     bpm: int | None = Field(default=None, ge=40, le=300)
+    universe: TrackUniverse | None = None
 
     @field_validator("platform", mode="before")
     @classmethod
@@ -143,6 +148,7 @@ class TrackUpdate(BaseModel):
     # C2 — drapeau beat + BPM modifiables après coup.
     is_beat: bool | None = None
     bpm: int | None = Field(default=None, ge=40, le=300)
+    universe: TrackUniverse | None = None
     # S-03 — même enum stricte que TrackCreate (le PATCH n'écrit le champ
     # que s'il est envoyé : exclude_unset côté service).
     platform: TrackPlatform | None = Field(default=None)
@@ -196,6 +202,7 @@ class TrackRead(BaseModel):
     # C2 — drapeau beat + BPM (cards /beats).
     is_beat: bool = False
     bpm: int | None = None
+    universe: str | None = None
     created_at: datetime
 
     @computed_field  # type: ignore[misc]

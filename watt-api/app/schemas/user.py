@@ -220,6 +220,10 @@ class UserRead(BaseModel):
     profile_brand_color: str | None = None
     profile_public: bool = False  # Chantier 1 — visible sur la vitrine /watt
     vendeur_pro: bool = False  # Migration 0111 — vend à titre professionnel
+    # Ouvrent le choix du monde officiel dans le formulaire de son (affichage
+    # seulement : le droit est revérifié dans services.tracks).
+    is_official: bool = False
+    is_admin: bool = False
     # Lot I — slug public calculé par le serveur (le front ne le devine plus
     # à partir de l'email).
     slug: str | None = None

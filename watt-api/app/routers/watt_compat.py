@@ -21,7 +21,7 @@ import asyncio
 import re as _re_slug
 import uuid as _uuid_module
 
-from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile, status
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, Response, UploadFile, status
 from fastapi.responses import RedirectResponse, StreamingResponse
 from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy import desc, func, select
@@ -598,6 +598,48 @@ async def _tracks_catalog(db: AsyncSession) -> dict:
             "coverUrl":  t.cover_url or "",   # alias camelCase (parité front)
         })
     return out
+
+
+@router.get("/jeu/catalogue")
+async def catalogue_jeu(
+    request: Request, response: Response, db: AsyncSession = Depends(get_db),
+) -> dict:
+    """Catalogue du jeu WATT City : un son visible d'un monde officiel = une carte.
+
+    Lecture seule et publique, mêmes sons que /watt/tracks-catalog. `id` est
+    l'identifiant permanent du son : le jeu garde l'`id` et relit `listenUrl`
+    à chaque partie, car l'adresse d'écoute peut changer (Lot H).
+    `rarity` reste null tant que les niveaux de rareté ne sont pas décidés.
+    """
+    from app.core.cache_court import cache_accueil
+
+    catalogue = await cache_accueil.obtenir("tracks-catalog", lambda: _tracks_catalog(db))
+
+    # Le jeu est ouvert depuis une autre adresse que le site. Réponse publique,
+    # sans donnée de compte : toute origine peut la lire (sans identifiants).
+    response.headers["Access-Control-Allow-Origin"] = "*"
+    response.headers["Cache-Control"] = "public, max-age=60"
+
+    base = (settings.PUBLIC_BASE_URL or str(request.base_url)).rstrip("/")
+
+    def absolue(url: str) -> str:
+        return f"{base}{url}" if url.startswith("/") else url
+
+    worlds = []
+    cards = []
+    for slug, monde in catalogue.items():
+        worlds.append({"id": slug, "name": monde["label"], "count": len(monde["tracks"])})
+        for t in monde["tracks"]:
+            cards.append({
+                "id":        t["trackUuid"],
+                "title":     t["name"],
+                "world":     slug,
+                "duration":  t["duration"],
+                "coverUrl":  absolue(t["cover_url"]),
+                "listenUrl": absolue(t["url"]),
+                "rarity":    None,
+            })
+    return {"version": 1, "worlds": worlds, "cards": cards}
 
 
 @router.get("/artists")

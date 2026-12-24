@@ -1821,6 +1821,8 @@ function cancelUpload() {
   document.getElementById('dashTrackName').value = '';
   document.getElementById('dashGenre').value     = '';
   document.getElementById('dashTags').value      = '';
+  const mondeEl = document.getElementById('dashTrackUniverse');
+  if (mondeEl) mondeEl.value = '';
   document.getElementById('dashDesc').value      = '';
   // Reset chips mood création
   document.querySelectorAll('#dashMoodChips .dte2-chip').forEach(c => c.classList.remove('is-active'));
@@ -2046,7 +2048,7 @@ async function _uploadTrackCover(file, trackName) {
 // associée. Le DNA per-track devient secondaire dans le nouveau
 // modèle (l'ADN par artiste reprend le rôle), mais le champ reste
 // obligatoire en DB tant qu'on n'a pas migré la contrainte.
-async function _createFastApiTrackMirror({ title, audio_url, r2_key, color, cover_url, full_prompt, tags, platform, is_beat, bpm, duration_seconds }) {
+async function _createFastApiTrackMirror({ title, audio_url, r2_key, color, cover_url, full_prompt, tags, platform, is_beat, bpm, duration_seconds, universe }) {
   if (typeof apiFetch !== 'function') {
     throw new Error('apiFetch indisponible');
   }
@@ -2065,6 +2067,7 @@ async function _createFastApiTrackMirror({ title, audio_url, r2_key, color, cove
         // C2 — drapeau beat (étagère /beats) + BPM optionnel.
         is_beat: !!is_beat,
         bpm: bpm != null ? bpm : null,
+        universe: universe || null,
         // P2 — durée audio renvoyée par /watt/upload (peut être null).
         duration_seconds: (typeof duration_seconds === 'number') ? duration_seconds : null,
       },
@@ -2358,6 +2361,7 @@ async function uploadTrack() {
       is_beat:     _isBeatFlag,
       bpm:         _beatBpm,
       duration_seconds: durationSecs,
+      universe:    (document.getElementById('dashTrackUniverse')?.value || null),
     });
   } catch (e) {
     // PR A — gestion fine des erreurs FastAPI. Cas spéciaux :
@@ -2986,6 +2990,9 @@ async function loadPublishStatus() {
     _dashPublishState.hasName  = !!(me && String(me.artist_name || '').trim());
     _dashPublishState.loaded   = true;
     _dashPublishState.missing  = [];
+
+    const mondes = document.getElementById('dashUniverseWrap');
+    if (mondes) mondes.hidden = !(me && (me.is_official || me.is_admin));
 
     // Chantier 1.2 — on synchronise le localStorage côté dashboard avec les
     // champs officiels de la DB FastAPI (source de vérité). Ça évite qu'un
