@@ -329,7 +329,12 @@ jobs:
             echo '### pip-audit'
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
-          pip-audit -r requirements.txt --progress-spinner off 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+          # Exception TEMPORAIRE (accord de Tom, 2026-12-24) : CVE-2026-137940,
+          # Pillow 13.0.0, aucune version corrigée publiée. Elle touche
+          # ImageMath, que le code n'utilise pas. À RETIRER dès qu'un Pillow
+          # corrigé sort.
+          pip-audit -r requirements.txt --progress-spinner off \
+            --ignore-vuln CVE-2026-137940 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
           rc=${PIPESTATUS[0]}
           echo '```' >> "$GITHUB_STEP_SUMMARY"
           exit $rc
