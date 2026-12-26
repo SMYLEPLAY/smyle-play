@@ -7,13 +7,14 @@
 
    Usage :
      PurchaseDrawer.open({
-       type:  'son' | 'adn-artist' | 'voix' | 'playlist',
+       type:  'son' | 'image' | 'oeuvre' | 'adn-artist' | 'voix' | 'playlist',
        id:    '<uuid produit>',
        title: 'Nom affiché',
        price: 120,                    // Smyles (affichage)
        artistName: 'Nom artiste',     // optionnel
        platform:   'suno',            // optionnel (provenance)
        onSuccess:  (resp) => {},      // optionnel
+       onClose:    () => {},          // optionnel (fermé, acheté ou non)
      });
 
    Dépendances souples : window.apiFetch (Bearer), window.showToast /
@@ -30,7 +31,12 @@
     // juste le type pour adapter les repères/toasts.
     'image':      '/unlocks/prompts/',
     'voix':       '/unlocks/voices/',
+    // Œuvre entière (son + image) : id = id de l'image de l'Œuvre.
+    'oeuvre':     '/watt/oeuvres/',
   };
+  function _chemin(type, id) {
+    return ENDPOINTS[type] + encodeURIComponent(id) + (type === 'oeuvre' ? '/acheter' : '');
+  }
   // K-04 (2026-09-04, annexe B §M17) — 'adn-artist', 'visual-adn' et 'playlist'
   // ne figurent plus ici : ces trois types sont routés vers AdnOfferModal par
   // OFFER_ONLY_TYPES ci-dessous, et leurs routes d'unlock direct répondent
@@ -39,6 +45,7 @@
   var TYPE_LABELS = {
     'son':        '🧬 Recette + fichier',
     'image':      '🖼️ Recette + image originale',
+    'oeuvre':     '★ Œuvre complète · son + image',
     'adn-artist': '🧬 ADN d’artiste',
     'visual-adn': '🎨 ADN visuel d’artiste',
     'voix':       '🎙 Voix',
@@ -47,6 +54,7 @@
   var SUCCESS_TOASTS = {
     'son':        'Exemplaire débloqué 🔓 — fichier + recette dans ta bibliothèque',
     'image':      'Image débloquée 🔓 — recette + original dans ta bibliothèque',
+    'oeuvre':     'Œuvre débloquée 🔓 — son, image et recettes dans ta bibliothèque',
     'adn-artist': 'ADN débloqué 🧬 — retrouve-le dans ta bibliothèque',
     'visual-adn': 'ADN visuel débloqué 🎨 — retrouve-le dans ta bibliothèque',
     'voix':       'Voix débloquée 🎙 — retrouve-la dans ta bibliothèque',
@@ -146,10 +154,15 @@
     document.head.appendChild(s);
   }
 
+  var _onClose = null;   // opts.onClose du drawer ouvert (page du jeu)
+
   function close() {
     var ov = document.getElementById('pd-overlay');
     if (ov && ov.parentNode) ov.parentNode.removeChild(ov);
     document.removeEventListener('keydown', _onEsc);
+    var cb = _onClose;
+    _onClose = null;
+    if (cb) { try { cb(); } catch (_) {} }
   }
 
   function _onEsc(e) { if (e.key === 'Escape') close(); }
@@ -201,6 +214,7 @@
     }
     if (document.getElementById('pd-overlay')) return;
     _injectCss();
+    _onClose = typeof opts.onClose === 'function' ? opts.onClose : null;
 
     var price  = (opts.price != null && isFinite(opts.price)) ? opts.price : null;
     var title  = opts.title || 'Cet exemplaire';
@@ -224,6 +238,8 @@
         '<li>🎧 <span>L’écoute est <strong>libre avec un compte gratuit</strong> — tu achètes la possession, pas l’accès.</span></li>' +
         (type === 'voix'
           ? '<li>🔓 <span>Achat = <strong>le fichier voix complet</strong> (la preview 30 s devient intégrale).</span></li>'
+          : type === 'oeuvre'
+          ? '<li>🔓 <span>Achat = <strong>le son, l’image originale et leurs deux recettes</strong>, téléchargeables depuis ta bibliothèque.</span></li>'
           : '<li>🔓 <span>Achat = <strong>fichier + recette</strong> — l’exemplaire complet, téléchargeable depuis ta bibliothèque.</span></li>') +
         '<li>⚡ <span>Provenance déclarée' + (platformLbl ? ' : <strong>' + _esc(platformLbl) + '</strong>' : ' (IA nommée sur la fiche)') + '.</span></li>' +
         (type === 'voix' ? '' : _LICENCE_LI);
@@ -282,7 +298,7 @@
     // Marché primaire/secondaire — modèle fiche canonique. Sons ET images
     // (toutes deux des lignes `prompts`, donc /resale/prompt/{id}/market gère
     // l'édition limitée #X/N et les reventes de la même façon).
-    if ((type === 'son' || type === 'image') && window.apiFetch) {
+    if ((type === 'son' || type === 'image' || type === 'oeuvre') && window.apiFetch) {
       (function () {
         window.apiFetch('/resale/prompt/' + encodeURIComponent(id) + '/market').then(function (m) {
           var el = document.getElementById('pd-market');
@@ -329,9 +345,9 @@
       if (!window.apiFetch) { _toast('Connexion indisponible. Recharge la page.', 'error'); btn.disabled = false; return; }
       // Lot G — le prix affiché est envoyé : s'il a changé, le serveur
       // refuse (409) et smyleAcheter propose de confirmer le nouveau prix.
-      var _achat = (window.smyleAcheter && (type === 'son' || type === 'image'))
-        ? window.smyleAcheter(ENDPOINTS[type] + encodeURIComponent(id), price)
-        : window.apiFetch(ENDPOINTS[type] + encodeURIComponent(id), { method: 'POST' });
+      var _achat = (window.smyleAcheter && (type === 'son' || type === 'image' || type === 'oeuvre'))
+        ? window.smyleAcheter(_chemin(type, id), price)
+        : window.apiFetch(_chemin(type, id), { method: 'POST' });
       _achat.then(function (resp) {
         close();
         var msg = (resp && resp.perk_applied)

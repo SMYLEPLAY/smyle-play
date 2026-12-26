@@ -27,6 +27,7 @@ from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy import desc, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.auth.dependencies import is_admin_user
 from app.auth.jwt import decode_access_token, get_current_user
 from app.config import settings
 from app.core.launch import require_launch_item
@@ -651,6 +652,18 @@ async def catalogue_jeu(
                 "sale":      vente.get("sale"),
             })
     return {"version": 1, "worlds": worlds, "cards": cards}
+
+
+@router.get("/jeu/acces")
+async def acces_jeu(current_user: User = Depends(get_current_user)) -> dict:
+    """Adresse du jeu pour un compte autorisé, sinon 404. Autorisés : les
+    admins, et les invités (JEU_INVITES) dont l'email est confirmé, pour que
+    personne n'entre en s'inscrivant avec l'adresse d'un invité."""
+    invite = (current_user.email_verified
+              and (current_user.email or "").lower() in settings.jeu_invites_set)
+    if not (is_admin_user(current_user) or invite):
+        raise HTTPException(status_code=404, detail="Page introuvable")
+    return {"url": settings.JEU_URL or None}
 
 
 @router.get("/artists")

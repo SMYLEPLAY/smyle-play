@@ -172,6 +172,10 @@ class Settings(BaseSettings):
         return None
 
     @property
+    def jeu_invites_set(self) -> set[str]:
+        return {e.strip().lower() for e in self.JEU_INVITES.split(",") if e.strip()}
+
+    @property
     def cors_origins_list(self) -> list[str]:
         """Retourne la liste des origines CORS, en nettoyant les espaces."""
         return [
@@ -322,6 +326,14 @@ class Settings(BaseSettings):
     # vendre. À renseigner le jour où FEATURE_SELL_GATE passe à true. Vide =
     # « maintenant » (tout contenu payant existant donne le droit).
     SELL_GATE_DEPUIS: str = ""
+
+    # ── Jeu WATT City (page /jeu) ─────────────────────────────────────────
+    # Adresse du jeu, sur une AUTRE origine que le site (stockage Cloudflare).
+    # Vide = la page dit que la ville se prépare.
+    JEU_URL: str = ""
+    # Emails des comptes invités, séparés par des virgules. Les comptes admin
+    # entrent toujours ; tous les autres reçoivent un 404.
+    JEU_INVITES: str = ""
 
     # ── Quêtes de parrainage (Brique 2, volet quêtes) ─────────────────────
     # false : aucune quête versée, progression masquée. true : paliers de

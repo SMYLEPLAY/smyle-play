@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#070608" />
+  <meta name="robots" content="noindex,nofollow" />
+  <!-- Page du jeu WATT City (/jeu). Cachée : aucun lien n'y mène, et le jeu ne
+       s'ouvre que pour les comptes autorisés (GET /watt/jeu/acces).
+       Le jeu tourne dans un cadre servi par une AUTRE adresse (JEU_URL) : il ne
+       voit ni le jeton de connexion ni les recettes. Il demande, cette page
+       vend (jeu.js). La barre de lecture (mini-bar.js) n'est volontairement
+       pas chargée ici : le jeu a sa radio. -->
+  <title>WATT City · WATT</title>
+  <link rel="stylesheet" href="/ui/core/tokens.css?v=20261102lis" />
+  <style>
+    html, body { height: 100%; }
+    body.jeu-page { margin: 0; overflow: hidden; background: #050508; color: #e8e8f0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    .jeu-app { position: fixed; inset: 0; display: flex; flex-direction: column; }
+    .jeu-bar { display: flex; align-items: center; gap: 8px; padding: 6px 12px; background: #0b0911;
+      border-bottom: 1px solid rgba(255,255,255,.10); font-size: 13px; }
+    .jeu-bar a, .jeu-bar button { color: #e8e8f0; background: none; border: 1px solid rgba(255,255,255,.22); border-radius: 9px;
+      padding: 7px 12px; font: inherit; font-weight: 600; text-decoration: none; cursor: pointer; }
+    .jeu-bar a:focus-visible, .jeu-bar button:focus-visible, .jeu-galerie button:focus-visible { outline: 2px solid #ffd700; outline-offset: 2px; }
+    .jeu-solde { margin-left: auto; font-weight: 700; color: #ffd700; white-space: nowrap; }
+    .jeu-scene { position: relative; flex: 1; min-height: 0; }
+    .jeu-scene iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
+    .jeu-etat { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 14px; padding: 24px; text-align: center; }
+    .jeu-etat h1 { margin: 0; font-size: 24px; color: #fff; }
+    .jeu-etat p { margin: 0; max-width: 420px; line-height: 1.5; color: rgba(255,255,255,.75); }
+    .jeu-etat button { padding: 12px 20px; border: 0; border-radius: 11px; font: inherit; font-weight: 800; cursor: pointer;
+      background: #ffd700; color: #1a1206; }
+    .jeu-galerie { position: fixed; inset: 0; z-index: 1200; background: #050508; display: flex; flex-direction: column; }
+    .jeu-galerie-tete { display: flex; justify-content: space-between; align-items: center; padding: 8px 14px; }
+    .jeu-galerie-tete button { padding: 8px 14px; border-radius: 9px; border: 0; background: #ffd700; color: #1a1206; font: inherit; font-weight: 700; cursor: pointer; }
+    .jeu-galerie iframe { flex: 1; width: 100%; border: 0; }
+    .pd-box a { color: #cbb3ff; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="jeu-page">
+<div class="jeu-app">
+  <header class="jeu-bar" id="jeu-bar" hidden>
+    <a href="/">Quitter la ville</a>
+    <button type="button" id="jeu-btn-galerie">Ma galerie</button>
+    <button type="button" id="jeu-btn-plein">Plein écran</button>
+    <span class="jeu-solde" id="jeu-solde" aria-live="polite"></span>
+  </header>
+  <main class="jeu-scene" id="jeu-scene">
+    <div class="jeu-etat" id="jeu-etat"><p>Chargement…</p></div>
+  </main>
+</div>
+<section class="jeu-galerie" id="jeu-galerie" role="dialog" aria-modal="true" aria-label="Ma galerie" hidden>
+  <div class="jeu-galerie-tete"><strong>Ma galerie</strong><button type="button" id="jeu-galerie-fermer">Retour au jeu</button></div>
+</section>
+
+<script src="/ui/core/launch-flags.js"></script>
+<script src="/ui/core/api.js?v=20261029m0"></script>
+<script src="/ui/core/visitor-gate.js?v=20261029m2"></script>
+<script src="/ui/core/toast.js"></script>
+<script src="/ui/modals/purchase-drawer.js?v=20261226jeu"></script>
+<script src="/ui/session-guard.js" defer></script>
+<script src="/jeu.js?v=20261226" defer></script>
+</body>
+</html>
