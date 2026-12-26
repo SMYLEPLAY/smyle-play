@@ -184,7 +184,10 @@
     origine = u.origin;
     cadre = document.createElement('iframe');
     cadre.title = 'WATT City';
-    cadre.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-pointer-lock');
+    // popups : liens « Page WATT » dans un nouvel onglet normal ;
+    // downloads : photo prise dans le jeu.
+    cadre.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-pointer-lock ' +
+      'allow-popups allow-popups-to-escape-sandbox allow-downloads');
     cadre.setAttribute('allow', 'autoplay; gamepad');
     cadre.src = u.href;
     $('jeu-etat').hidden = true;

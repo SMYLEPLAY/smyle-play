@@ -81,6 +81,21 @@ test('la galerie du jeu est la bibliothèque WATT', async ({ page, request }) =>
   await expect(page.locator('#jeu-galerie')).toBeHidden();
 });
 
+test('le jeu peut ouvrir une page WATT et enregistrer une photo', async ({ page, request }) => {
+  const { jeu } = await _ouvrir(page, request);
+  await jeu().evaluate(() => {
+    document.body.innerHTML = '<a id="page" target="_blank" rel="noopener">Page WATT</a>' +
+      '<a id="photo" download="photo.png" href="data:image/png;base64,AAAA">Photo</a>';
+  });
+  await jeu().evaluate((u) => document.getElementById('page').setAttribute('href', u), new URL('/legal', page.url()).href);
+  const cadre = page.frameLocator('#jeu-scene iframe');
+  const [onglet] = await Promise.all([page.context().waitForEvent('page'), cadre.locator('#page').click()]);
+  await expect(onglet).toHaveURL(/\/legal/);
+  await page.bringToFront();
+  const [photo] = await Promise.all([page.waitForEvent('download'), cadre.locator('#photo').click()]);
+  expect(photo.suggestedFilename()).toBe('photo.png');
+});
+
 test('compte non autorisé : la ville reste fermée', async ({ page, request }) => {
   await bootSessionAuthentifiee(page, await _token(request));
   await page.goto('/jeu');
