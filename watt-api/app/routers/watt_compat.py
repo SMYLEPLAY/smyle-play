@@ -610,10 +610,17 @@ async def catalogue_jeu(
     l'identifiant permanent du son : le jeu garde l'`id` et relit `listenUrl`
     à chaque partie, car l'adresse d'écoute peut changer (Lot H).
     `rarity` reste null tant que les niveaux de rareté ne sont pas décidés.
+
+    `sale` = ce qui s'achète depuis la carte (recette, image, Œuvre) au prix
+    public, ou null. L'achat passe par les routes du site (`buyUrl`), avec le
+    compte WATT du joueur ; le prix réel y est recalculé.
     """
     from app.core.cache_court import cache_accueil
+    from app.services.jeu_catalogue import ventes_par_son
 
     catalogue = await cache_accueil.obtenir("tracks-catalog", lambda: _tracks_catalog(db))
+    ids = [_uuid_module.UUID(t["trackUuid"]) for m in catalogue.values() for t in m["tracks"]]
+    ventes = await cache_accueil.obtenir("jeu-ventes", lambda: ventes_par_son(db, ids))
 
     # Le jeu est ouvert depuis une autre adresse que le site. Réponse publique,
     # sans donnée de compte : toute origine peut la lire (sans identifiants).
@@ -630,6 +637,7 @@ async def catalogue_jeu(
     for slug, monde in catalogue.items():
         worlds.append({"id": slug, "name": monde["label"], "count": len(monde["tracks"])})
         for t in monde["tracks"]:
+            vente = ventes.get(t["trackUuid"], {})
             cards.append({
                 "id":        t["trackUuid"],
                 "title":     t["name"],
@@ -638,6 +646,9 @@ async def catalogue_jeu(
                 "coverUrl":  absolue(t["cover_url"]),
                 "listenUrl": absolue(t["url"]),
                 "rarity":    None,
+                "artist":    vente.get("artist"),
+                "pageUrl":   absolue(vente["pageUrl"]) if vente else None,
+                "sale":      vente.get("sale"),
             })
     return {"version": 1, "worlds": worlds, "cards": cards}
 
