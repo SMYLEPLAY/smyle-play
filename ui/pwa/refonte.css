@@ -286,6 +286,9 @@ body > header,
 .mp-hero-acronym { margin-bottom: 22px; color: var(--rf-argent-2); }
 body.rf-connecte .watt-trust { display: none; }
 
+/* Le lecteur vide ne recouvre pas l'accueil. */
+body.mp-view-home #player:has(#player-info[style*="none"]) { display: none; }
+
 /* Pas de playlists sur l'accueil : elles sont sur le profil. */
 .smyle-vitrine.rf-bloc > #ap-playlists-root { display: none !important; }
 
@@ -527,8 +530,7 @@ body.rf-connecte .watt-trust { display: none; }
 
 /* ── Lecteur du profil : caché tant qu'aucun son n'est lancé (il n'affichait
       qu'une barre vide par-dessus la page). */
-.ap-page #player:has(#player-info[style*="none"]),
-body.mp-view-home #player:has(#player-info[style*="none"]) { display: none; }
+.ap-page #player:has(#player-info[style*="none"]) { display: none; }
 
 @media (max-width: 860px) {
   .ap-page .ap-hero { margin-top: 12px; padding: 0 12px; }
