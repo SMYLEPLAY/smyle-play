@@ -666,6 +666,13 @@ async def oeuvre_c4_page(oeuvre_id: str, request: Request):
     return _page_social("o.html", **meta)
 
 
+@router.get("/jeu", include_in_schema=False)
+async def jeu_page():
+    # Jeu WATT City — page cachée : aucun lien n'y mène, et le jeu ne s'ouvre
+    # que pour les comptes autorisés (GET /watt/jeu/acces).
+    return _page("jeu.html")
+
+
 @router.get("/gestion", include_in_schema=False)
 async def gestion_page():
     # Étape 2 — page admin « Gestion » (Pionniers, contenus retirés, achats

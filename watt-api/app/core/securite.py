@@ -55,7 +55,14 @@ CSP_REPORT_PATH = "/securite/csp-rapport"
 #   • fetch / sendBeacon : uniquement le site (API même origine) → 'self'.
 #   • Stripe : simple redirection de page vers checkout.stripe.com
 #     (window.location) — non concernée par la CSP.
-#   • aucun eval / new Function, aucune iframe, aucun <form action> externe.
+#   • iframes : la page /jeu seulement (le jeu, à l'adresse JEU_URL, et la
+#     bibliothèque du site) → frame-src.
+#   • aucun eval / new Function, aucun <form action> externe.
+def _origine_jeu(url: str) -> str:
+    u = urlsplit((url or "").strip())
+    return f" {u.scheme}://{u.netloc}" if u.scheme in ("http", "https") and u.netloc else ""
+
+
 _CSP_DIRECTIVES = (
     "default-src 'self'",
     "script-src 'self' 'unsafe-inline'",
@@ -64,6 +71,7 @@ _CSP_DIRECTIVES = (
     "media-src 'self' blob: https:",
     "connect-src 'self'",
     "font-src 'self' data:",
+    "frame-src 'self'" + _origine_jeu(settings.JEU_URL),
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",
