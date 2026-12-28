@@ -97,8 +97,8 @@ async def launch_flags_js() -> Response:
 # Toute erreur de lecture / DB retombe silencieusement sur la page brute.
 
 _BRAND = "WATT"
-# Wording neutre et factuel (règle « copywriting honnête ») — à affiner par Tom.
-_BRAND_DESC = "WATT — plateforme de creations audiovisuelles generatives."
+# Même promesse que l'accueil. Factuelle (règle « copywriting honnête »).
+_BRAND_DESC = "Écoute de la musique et des images créées avec l'IA, débloque leur recette, puis publie les tiennes."
 # Image de marque par defaut (1200x630, visage de SMYLE) : apercu des liens
 # partages (WhatsApp, iMessage, X, Discord…) quand une page n'a pas d'image.
 _DEFAULT_OG_IMAGE = "/ui/pwa/icones/og-watt.png"

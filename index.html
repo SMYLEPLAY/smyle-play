@@ -18,7 +18,7 @@
   <link rel="stylesheet" href="watt-panel.css?v=20261102lis" />
   <link rel="stylesheet" href="/topbar.css?v=20261102lg" />
   <!-- Phase 2 refonte marketplace : hero + vitrine Smyle + rankings + listes -->
-  <link rel="stylesheet" href="marketplace.css?v=20261102lis" />
+  <link rel="stylesheet" href="marketplace.css?v=20261226lanc" />
   <!-- C0 design system (blueprint VF 2026-06-10) : tokens + pilules 3 repères -->
   <link rel="stylesheet" href="/ui/core/tokens.css?v=20261102lis" />
   <link rel="stylesheet" href="/ui/core/badges.css?v=20260616c4oc" />
@@ -153,6 +153,17 @@
   <p class="mp-hero-acronym">World Artist Ties Talent</p>
   <p class="mp-hero-sub">Écoute d'abord. Débloque la recette.</p>
 
+  <!-- Présentation pour le visiteur : ce qu'est WATT et les deux portes
+       d'entrée. Masquée une fois connecté (body.rf-connecte). -->
+  <div class="mp-intro" id="mp-intro">
+    <p class="mp-intro-phrase">Des musiques et des images créées avec l'IA. Écoute-les, débloque leur recette, publie les tiennes.</p>
+    <div class="mp-intro-actions">
+      <a class="mp-intro-btn mp-intro-btn--principal" href="/sons">Écouter les sons</a>
+      <a class="mp-intro-btn" id="mp-intro-publier" href="/dashboard"
+         onclick="if(window.SmyleGate&&!window.SmyleGate.requireAccount({returnTo:'/dashboard'}))event.preventDefault()">Publier ma musique</a>
+    </div>
+  </div>
+
   <!-- Barres DNA + CONNECT migrées dans la loupe topbar (search.js) -->
   <p class="mp-hero-search-hint">
     <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:5px"><circle cx="11" cy="11" r="7"/><line x1="16.65" y1="16.65" x2="21" y2="21"/></svg>
@@ -163,6 +174,21 @@
        (FEATURE_GOAL=true). Affichage seulement : aucun retrait automatique. -->
   <div data-goal-bar hidden
        style="max-width:560px;margin:14px auto 0;padding:10px 14px;border:1px solid rgba(139,108,246,.45);border-radius:10px;background:rgba(139,108,246,.08);color:#e9e4f7;text-align:left"></div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════ EN 3 ÉTAPES -->
+<!-- Visiteur seulement, sur l'accueil : comment WATT fonctionne, en trois
+     phrases. Le détail est sur /comment-ca-marche. -->
+<section class="mp-etapes" id="mp-etapes" aria-labelledby="mp-etapes-titre">
+  <h2 class="mp-etapes-titre" id="mp-etapes-titre">Comment ça marche</h2>
+  <ol class="mp-etapes-liste">
+    <li><b>Écoute</b><span>Un extrait de chaque son sans compte, tout en entier avec un compte gratuit.</span></li>
+    <li><b>Débloque</b><span>La recette, c'est le texte et les réglages qui ont servi à créer l'œuvre. Tu la gardes pour créer à ton tour.</span></li>
+    <li><b>Publie</b><span>Mets en ligne tes sons avec leur image, choisis ton prix en Smyles et partage ta page.</span></li>
+  </ol>
+  <p class="mp-etapes-note"><span id="mp-etapes-smyles">Les Smyles sont les crédits de WATT. Pendant le lancement, ils sont offerts : ils servent sur WATT et ne se retirent pas en euros.</span>
+    <a href="/comment-ca-marche">En savoir plus</a></p>
+  <script>(function(){var f=window.WATT_LAUNCH||{};if(f.achatSmyles){var e=document.getElementById('mp-etapes-smyles');if(e)e.textContent='Les Smyles sont les crédits de WATT. Les Smyles offerts ne se retirent pas en euros.';}})();</script>
 </section>
 
 <!-- ═══════════════════════════════════════════════════════════ COMMUTATEUR MODE -->
@@ -182,10 +208,12 @@
 <!-- Lot M — ligne de confiance, sous le choix Musique / Image. -->
 <p class="watt-trust" aria-label="Nos engagements">
   <span>Extraits gratuits, sans compte</span>
-  <span>Paiement sécurisé</span>
+  <span id="mp-trust-paiement">50 Smyles offerts à l'inscription</span>
   <span>Réutilisable dans tes créations</span>
-  <span>Artistes rémunérés à chaque vente</span>
+  <span>Au moins 80 % du prix pour l'artiste, en Smyles</span>
 </p>
+<!-- Le paiement par carte n'est annoncé que lorsque l'achat de Smyles est ouvert. -->
+<script>(function(){var f=window.WATT_LAUNCH||{};if(f.achatSmyles){var e=document.getElementById('mp-trust-paiement');if(e)e.textContent='Paiement sécurisé';}})();</script>
 
 <!-- ═══════════════════════════════════════════════════════════ BARRE CATÉGORIES -->
 <!-- C4 — étagères (raccourcis catégories) remontées EN HAUT de la marketplace,
@@ -683,7 +711,7 @@
 <script src="/ui/core/page-services.js" defer></script>
 <!-- Pack légal v1 — footer liens /legal -->
 <script src="/ui/core/legal-footer.js?v=20261104retr" defer></script>
-<script src="/ui/core/onboarding.js?v=20261029bonus" defer></script>
+<script src="/ui/core/onboarding.js?v=20261226lanc" defer></script>
 <script src="/ui/goal-bar.js" defer></script>
 </body>
 </html>

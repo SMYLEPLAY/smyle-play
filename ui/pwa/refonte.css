@@ -287,6 +287,9 @@ body > header,
 .mp-hero-acronym { margin-bottom: 22px; color: var(--rf-argent-2); }
 body.rf-connecte .watt-trust { display: none; }
 
+/* Le lecteur vide ne recouvre pas l'accueil. */
+body.mp-view-home #player:has(#player-info[style*="none"]) { display: none; }
+
 /* Pas de playlists sur l'accueil : elles sont sur le profil. */
 .smyle-vitrine.rf-bloc > #ap-playlists-root { display: none !important; }
 

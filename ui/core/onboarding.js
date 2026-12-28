@@ -37,6 +37,8 @@
     });
   }
 
+  function _achatOuvert() { return !!(window.WATT_LAUNCH && window.WATT_LAUNCH.achatSmyles); }
+
   function _baseSteps() {
     return [
       { icon: '⚡', t: 'Les Smyles',
@@ -46,7 +48,8 @@
       { icon: '🔓', t: 'Débloquer une recette',
         d: 'La recette, c\'est le texte qui a servi à créer le son avec une IA. En la débloquant avec tes Smyles, tu la gardes dans ta bibliothèque et tu peux créer à ton tour.' },
       { icon: '🚀', t: 'Publier',
-        d: 'Dans le WATT BOARD, envoie ton fichier audio, ajoute ton image et ta recette, puis choisis ton prix (entre 10 et 150 Smyles). Tout se retrouve dans « Mes Œuvres ».' },
+        d: 'Dans le WATT BOARD, envoie ton fichier audio, ajoute ton image et ta recette, puis choisis ton prix (entre 10 et 150 Smyles). Tout se retrouve dans « Mes Œuvres ».' +
+           (_achatOuvert() ? '' : ' Pendant le lancement, tes gains viennent de Smyles offerts : ils se dépensent sur WATT mais ne se retirent pas en euros.') },
       { icon: '🔗', t: 'Partager ton lien',
         d: 'Chaque Œuvre a son propre lien. Copie-le et partage-le : tes amis écoutent un extrait et peuvent créer leur compte en un clic.' },
     ];
@@ -68,6 +71,10 @@
     _cssDone = true;
     var st = document.createElement('style');
     st.textContent = [
+      // Le choix « mesure d'audience » attend la fin du guide : affiché en
+      // même temps, il couvre « Suivant » et « Passer le guide » sur téléphone.
+      // Rien n'est mesuré tant que le choix n'est pas fait.
+      'html.ob-ouvert #smyle-consent{display:none!important}',
       '#obWelcome{position:fixed;inset:0;z-index:100000;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.78);padding:16px}',
       '.ob-card{position:relative;max-width:480px;width:100%;max-height:92vh;overflow:auto;box-sizing:border-box;background:#14101f;border:1px solid #2c2440;border-radius:18px;padding:26px;color:#eee;font-family:inherit}',
       '.ob-x{position:absolute;top:12px;right:14px;background:none;border:none;color:#aaa;font-size:26px;cursor:pointer;line-height:1;padding:4px 8px}',
@@ -149,6 +156,7 @@
       if (_pionnier) _steps.push(_pionnierStep);
       _render();
       _ensure().style.display = 'flex';
+      document.documentElement.classList.add('ob-ouvert');
       _track('onboarding_start');
     };
     _checkPionnier().then(go, go);
@@ -157,6 +165,7 @@
   function _close(complete) {
     var m = document.getElementById('obWelcome');
     if (m) m.style.display = 'none';
+    document.documentElement.classList.remove('ob-ouvert');
     if (complete) _track('onboarding_complete');
     _markDone();
   }
@@ -170,6 +179,16 @@
       .catch(function () {});
   }
 
+  // Où poser le bandeau : en tête du contenu du WATT BOARD (sa barre est
+  // fixe), sinon juste après la barre du haut. null = aucun endroit connu.
+  function _placeBandeau() {
+    var board = document.querySelector('main.dash-main, .dash-main');
+    if (board) return function (b) { board.insertBefore(b, board.firstChild); };
+    var barre = document.querySelector('body > header, #smyle-topbar');
+    if (!barre || getComputedStyle(barre).position === 'fixed') return null;
+    return function (b) { barre.parentNode.insertBefore(b, barre.nextSibling); };
+  }
+
   // ── Bandeau « vérifie ta boîte mail » ────────────────────────────────────
   function _emailBanner(me) {
     var id = 'smyle-verify-banner';
@@ -180,19 +199,21 @@
     var b = document.createElement('div');
     b.id = id;
     b.setAttribute('role', 'status');
-    // En haut (sous la barre) : le bas de l'écran est pris par le choix de
-    // mesure d'audience et le lecteur.
-    b.style.cssText = 'position:fixed;left:50%;top:76px;transform:translateX(-50%);z-index:9998;' +
-      'width:min(560px,calc(100% - 32px));box-sizing:border-box;display:flex;gap:10px;align-items:center;flex-wrap:wrap;' +
-      'background:#1d1730;border:1px solid #6c4cf0;border-radius:14px;padding:12px 14px;color:#eee;font-size:14px;' +
-      'box-shadow:0 8px 30px rgba(0,0,0,.45)';
+    // Dans la page, sous la barre du haut : il défile avec elle et ne couvre
+    // aucun bouton. Page sans barre connue : flottant, comme avant.
+    var place = _placeBandeau();
+    b.style.cssText = (place
+        ? 'position:relative;margin:12px auto;'
+        : 'position:fixed;left:50%;top:76px;transform:translateX(-50%);box-shadow:0 8px 30px rgba(0,0,0,.45);') +
+      'z-index:5;width:min(560px,calc(100% - 32px));box-sizing:border-box;display:flex;gap:10px;align-items:center;flex-wrap:wrap;' +
+      'background:#1d1730;border:1px solid #6c4cf0;border-radius:14px;padding:12px 14px;color:#eee;font-size:14px';
     b.innerHTML =
       '<span style="flex:1 1 220px;line-height:1.4"><b>Compte créé, vérifie ta boîte mail</b><br>' +
       '<span style="color:#b9b2cc;font-size:13px">Clique sur le lien reçu pour confirmer ton adresse.</span></span>' +
       '<button type="button" data-verify="resend" style="background:#6c4cf0;border:none;color:#fff;border-radius:10px;padding:9px 14px;cursor:pointer;font-weight:700">Renvoyer</button>' +
       '<button type="button" data-verify="close" aria-label="Fermer" style="background:none;border:none;color:#aaa;font-size:20px;cursor:pointer;padding:2px 6px">×</button>' +
       '<span data-verify="msg" style="flex-basis:100%;font-size:12.5px;color:#9ae6b4" hidden></span>';
-    document.body.appendChild(b);
+    if (place) place(b); else document.body.appendChild(b);
     b.addEventListener('click', function (e) {
       var a = e.target.closest && e.target.closest('[data-verify]');
       if (!a) return;

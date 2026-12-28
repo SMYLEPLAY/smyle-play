@@ -56,6 +56,60 @@
   font-weight: 500;
 }
 
+/* Présentation de WATT pour le visiteur (accueil). */
+.mp-intro { margin: 4px auto 24px; max-width: 620px; }
+.mp-intro-phrase {
+  margin: 0 0 18px;
+  font-size: clamp(17px, 2.2vw, 21px);
+  line-height: 1.45;
+  color: #e8e8f0;
+  text-wrap: balance;
+}
+.mp-intro-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.mp-intro-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  padding: 0 22px;
+  box-sizing: border-box;
+  border: 1px solid rgba(201, 208, 214, .32);
+  border-radius: 10px;
+  color: #e8e8f0;
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.mp-intro-btn--principal { background: #8800ff; border-color: #8800ff; color: #fff; }
+.mp-intro-btn:hover { border-color: #c9d0d6; }
+.mp-intro-btn:focus-visible { outline: 2px solid #c9d0d6; outline-offset: 2px; }
+
+.mp-etapes { max-width: 1080px; margin: 0 auto 32px; padding: 0 24px; box-sizing: border-box; }
+.mp-etapes-titre { margin: 0 0 16px; font-size: 22px; font-weight: 800; color: #fff; text-align: center; }
+.mp-etapes-liste {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px 28px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.mp-etapes-liste li { padding-top: 14px; border-top: 1px solid rgba(201, 208, 214, .32); }
+.mp-etapes-liste b { display: block; margin-bottom: 4px; font-size: 17px; color: #fff; }
+.mp-etapes-liste span { font-size: 14.5px; line-height: 1.5; color: #aab0b8; }
+.mp-etapes-note { margin: 18px 0 0; font-size: 13.5px; line-height: 1.5; color: #aab0b8; text-align: center; }
+.mp-etapes-note a { color: #c9a6ff; }
+
+/* Accueil du visiteur seulement : ni sous-pages, ni compte connecté. */
+body:not(.mp-view-home) :is(.mp-intro, .mp-etapes),
+body.rf-connecte :is(.mp-intro, .mp-etapes) { display: none; }
+
+@media (max-width: 720px) {
+  .mp-intro-actions { gap: 8px; }
+  .mp-intro-btn { flex: 1 1 0; padding: 0 10px; font-size: 14.5px; }
+  .mp-etapes-liste { grid-template-columns: 1fr; }
+}
+
 /* Hint loupe (remplace les barres supprimées) */
 .mp-hero-search-hint {
   font-size: 13px;
