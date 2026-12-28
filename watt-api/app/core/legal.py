@@ -14,7 +14,7 @@ modération (DSA art. 17 et 20) et dans le pied de page. Elle figure déjà en
 clair dans le front (ui/modals/contact.js).
 """
 
-CGU_VERSION = "2026-10-29"  # lot L : textes de vente, commission en euros, art. 8 bis
+CGU_VERSION = "2026-12-28"  # son = recette, beat = fichier (art. 10, 11) ; SMYLE jamais cédé (art. 11 bis)
 
 CONTACT_EMAIL = "smyletheplan@gmail.com"
 

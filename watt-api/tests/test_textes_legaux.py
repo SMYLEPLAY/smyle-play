@@ -62,4 +62,32 @@ def test_chiffres_alignes_sur_le_code():
 
 
 def test_version_des_cgu():
-    assert "1er novembre 2026" in TEXTE
+    """La date affichée (en-tête et article 2) suit CGU_VERSION."""
+    from datetime import date
+
+    from app.core.legal import CGU_VERSION
+
+    mois = ("janvier février mars avril mai juin juillet août septembre "
+            "octobre novembre décembre").split()
+    d = date.fromisoformat(CGU_VERSION)
+    affichee = f"{'1er' if d.day == 1 else d.day} {mois[d.month - 1]} {d.year}"
+    assert f"Version du {affichee}" in TEXTE
+    assert f"<strong>{affichee}</strong>. Si nous changeons" in LEGAL
+
+
+def test_personnage_smyle_jamais_cede():
+    """Art. 11 bis : SMYLE et les marques de WATT ne sont jamais cédés."""
+    assert 'id="smyle"' in LEGAL and LEGAL.count('href="#smyle"') == 2
+    assert "11 bis. Le personnage SMYLE" in TEXTE
+    assert "Ils ne sont jamais cédés" in TEXTE
+
+
+def test_achat_d_un_son_sans_fichier_audio():
+    """Décision du 02/11/2026 : aucun texte de vente ne promet le fichier d'un son."""
+    assert "Pour un son, le fichier audio n'est pas fourni" in TEXTE
+    for page in ("oeuvre-c4.js", "library.js", "wattboard-v3.js", "ui/modals/purchase-drawer.js",
+                 "watt-api/app/services/emails.py"):
+        source = (REPO_ROOT / page).read_text(encoding="utf-8")
+        for promesse in ("Le son en entier, à télécharger", "Recette + fichier",
+                         "(fichier + recette)", "Achat = fichier + recette"):
+            assert promesse not in source, (page, promesse)

@@ -186,7 +186,7 @@ async def send_receipt_email(
       </tr>
     </table>
     <p style="color:{_MUTED};font-size:13px;line-height:1.6;margin:0;">
-      Ton exemplaire (fichier + recette) est disponible dans ta Bibliothèque.
+      Ton achat est disponible dans ta Bibliothèque.
       Ce reçu fait foi de ton achat.
     </p>"""
     await _send(to, f"Reçu — « {item_title} »", _layout("Merci pour ton achat ⚡", body))
